@@ -112,6 +112,29 @@ suite('Completion', () => {
 		assert.ok(labels.includes('rename'), 'missing method "rename"');
 	});
 
+	test('offers members, gadgets and frames of the form after "!this."', async () => {
+		const document = await open('nestedform.pmlfrm');
+		const line = document.getText().split(/\r?\n/).findIndex(text => text.includes('!this.count = 0'));
+		const position = new vscode.Position(line, document.lineAt(line).text.indexOf('!this.') + '!this.'.length);
+		const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+			'vscode.executeCompletionItemProvider', document.uri, position, '.');
+		// VS Code adds words from the file on its own (kind Text); keep the extension's items, fields after methods.
+		const own = list.items.filter(item => item.kind !== vscode.CompletionItemKind.Text && item.kind !== vscode.CompletionItemKind.Snippet);
+		const items = new Map(own.map(item => [typeof item.label === 'string' ? item.label : item.label.label, item]));
+		// Gadgets inside frames, even nested ones, are reached directly from the form.
+		for (const name of ['count', 'name', 'active', 'items', 'apply', 'inputs', 'inner']) {
+			assert.ok(items.has(name), `missing "${name}"`);
+		}
+		assert.strictEqual(items.get('count')?.kind, vscode.CompletionItemKind.Field);
+		assert.strictEqual(items.get('count')?.detail, 'member is REAL');
+		assert.strictEqual(items.get('items')?.kind, vscode.CompletionItemKind.Property);
+		assert.strictEqual(items.get('items')?.detail, 'list');
+		assert.strictEqual(items.get('inner')?.detail, 'frame');
+		// "apply" is both a button and a method: both are offered.
+		const apply = own.filter(item => (typeof item.label === 'string' ? item.label : item.label.label) === 'apply');
+		assert.deepStrictEqual(apply.map(item => item.kind).sort(), [vscode.CompletionItemKind.Method, vscode.CompletionItemKind.Property].sort());
+	});
+
 	test('offers the methods after "!THIS." in uppercase', async () => {
 		const lines = objectWithMethods.map(line => line.replace('!this.', '!THIS.'));
 		const [document, position] = await openText(lines, 1);

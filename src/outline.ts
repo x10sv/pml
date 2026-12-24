@@ -44,6 +44,12 @@ export function allMethods(nodes: PmlNode[]): PmlNode[] {
 	return nodes.flatMap(node => node.kind === 'method' ? [node, ...allMethods(node.children)] : allMethods(node.children));
 }
 
+/** Members, gadgets and frames at any depth: everything a form or object reaches as `!this.name`. */
+export function allThisFields(nodes: PmlNode[]): PmlNode[] {
+	const kinds: NodeKind[] = ['member', 'gadget', 'frame', 'gadgetBlock'];
+	return nodes.flatMap(node => [...(kinds.includes(node.kind) ? [node] : []), ...allThisFields(node.children)]);
+}
+
 export class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
 	provideDocumentSymbols(document: vscode.TextDocument): vscode.DocumentSymbol[] {
 		return toSymbols(attachMethods(parsePml(documentLines(document))), document);

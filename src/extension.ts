@@ -8,9 +8,7 @@ import dictionary from './dictionary.json';
 
 export function activate(Context: vscode.ExtensionContext) {
 
-    vscode.workspace.onDidChangeTextDocument(parseKeys);
-
-    registerProviders(Context, parseKeys());
+    registerProviders(Context);
     registerCommands(Context);
 
 }
@@ -50,17 +48,17 @@ class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
 }
 
 
-function registerProviders(Context: vscode.ExtensionContext, knownVariables: any) {
+function registerProviders(Context: vscode.ExtensionContext) {
     const subscriptions = Context.subscriptions;
     const langs = vscode.languages;
 
 
     subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralKeyboards()));
     subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralMethods()));
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new VariableMethods(parseKeys())));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", new VariableMethods()));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
 
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new DocumentMethods(), '!this.'));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", new DocumentMethods(), '.'));
 
 }
 
@@ -74,6 +72,12 @@ function registerCommands(Context: vscode.ExtensionContext) {
 class DocumentMethods {
 
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
+
+        // Methods of the current object or form are called as !this.method().
+        const linePrefix = document.lineAt(position).text.substring(0, position.character);
+        if (!/!this\.\w*$/i.test(linePrefix)) {
+            return undefined;
+        }
 
         const methods: Array<vscode.CompletionItem> = [];
 
@@ -145,14 +149,9 @@ class GeneralMethods {
 
 class VariableMethods {
 
-    variables: any;
-
-    constructor(variables: any) {
-        this.variables = variables;
-    }
-
-    provideCompletionItems() {
-        return this.variables.map((variable: { name: string; }) => {
+    // Parse the requested document each time, so the list follows edits and editor switches.
+    provideCompletionItems(document: vscode.TextDocument) {
+        return parseKeys(document).map((variable: { name: string; }) => {
             return new vscode.CompletionItem("!" + variable.name, vscode.CompletionItemKind.Variable);
         });
     }
@@ -207,15 +206,7 @@ class VariableMethods {
 }
 
 
-function parseKeys() {
-    if (!vscode.window.activeTextEditor) {
-        return; // no editor
-    }
-
-    const {
-        document
-    } = vscode.window.activeTextEditor;
-
+function parseKeys(document: vscode.TextDocument) {
     const lines = document.lineCount;
 
     let varString: { name: string, type: string, from: number, to: number | null, global: boolean };

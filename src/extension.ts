@@ -5,6 +5,8 @@ import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
 import { TextContext, textContextAt } from './textContext';
+import { parsePml } from './blocks';
+import { allMethods, documentLines, PmlDocumentSymbolProvider } from './outline';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -12,40 +14,6 @@ export function activate(Context: vscode.ExtensionContext) {
     registerProviders(Context);
     registerCommands(Context);
 
-}
-
-// Document Symbol Provider
-class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
-    public provideDocumentSymbols(document: vscode.TextDocument, token: vscode.CancellationToken): Thenable<vscode.SymbolInformation[]> {
-        return new Promise((resolve, reject) => {
-            const symbols: any[] = [];
-
-
-            for (let i = 0; i < document.lineCount; i++) {
-                const line = document.lineAt(i);
-
-                const lineTrimmed: string = line.text.trim();
-
-                if (lineTrimmed.toLowerCase().startsWith("define method .")) {
-                    symbols.push({
-                        name: line.text.substr(15),
-                        kind: vscode.SymbolKind.Method,
-                        location: new vscode.Location(document.uri, line.range)
-                    });
-                }
-
-                if (lineTrimmed.toLowerCase().startsWith("define function ")) {
-                    symbols.push({
-                        name: line.text.substr(16),
-                        kind: vscode.SymbolKind.Function,
-                        location: new vscode.Location(document.uri, line.range)
-                    });
-                }
-            }
-
-            resolve(symbols);
-        });
-    }
 }
 
 
@@ -94,21 +62,15 @@ class DocumentMethods {
             return undefined;
         }
 
-        const methods: Array<vscode.CompletionItem> = [];
-
-        for (let i = 0; i < document.lineCount; i++) {
-            const line = document.lineAt(i);
-
-            const lineTrimmed: string = line.text.trim();
-
-            if (lineTrimmed.toLowerCase().startsWith("define method .")) {
-                const methodName = line.text.substr(15);
-                methods.push(new vscode.CompletionItem(methodName, vscode.CompletionItemKind.Method));
-            }
-
-        }
-
-        return methods;
+        return allMethods(parsePml(documentLines(document))).map(method => {
+            const name = method.name.substring(1); // without the leading dot
+            const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Method);
+            item.detail = method.detail || '()';
+            // Insert the call, not the parameter declarations: rename($1) or apply().
+            const hasParameters = method.detail.replace(/[()\s]/g, '') !== '';
+            item.insertText = new vscode.SnippetString(hasParameters ? `${name}($1)` : `${name}()`);
+            return item;
+        });
 
     }
 }

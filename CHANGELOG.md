@@ -2,6 +2,18 @@
 
 All notable changes to the "pml" extension will be documented in this file.
 
+## [Unreleased]
+
+- Folding follows PML blocks instead of indentation: `define` … `endmethod`/`endfunction`/`endobject`, `setup form` and `frame` … `exit`, `if`, `do` and `handle` blocks (each `elseif`, `else` and `elsehandle` branch on its own), `($ … $)` comments, runs of `--` comment lines, and `-- #region` … `-- #endregion`. The closing line stays visible when folded.
+- The Outline is now a tree: objects show their members and methods; forms show their frames, gadgets, members and methods, with frames nested. Names no longer include parameter text, which is shown as detail instead, and each entry covers its whole block (#30).
+- A method picked after `!this.` inserts the call, such as `rename()` with the cursor between the brackets, instead of its parameter declarations (#30).
+- No keyword, variable or method suggestions inside comments (`--`, `$*`, `($ ... $)`). Inside strings, only `!this.` methods are suggested, for callbacks such as `|!this.apply()|` (#29).
+- Variable completions now come from the file being edited and follow your edits. Before, they were read once from whichever file was active at startup, and failed completely when none was (#26).
+- Methods of the current object or form are suggested after `!this.` (any case), and no longer appear everywhere else (#27).
+- Requires VS Code 1.85 or later.
+- The extension is now bundled into a single file, so the installed package is smaller.
+- Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).
+
 ## [0.2.0]
 
 - Bump `eslint-utils` from 1.3.1 to 1.4.2

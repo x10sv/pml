@@ -14,7 +14,7 @@
     // A block opened and closed on one line (if ... endif) doesn't indent.
     "indentationRules": {
         "increaseIndentPattern": {
-            "pattern": "^\\s*(define\\s+(function|method|object)|setup\\s+form|frame|view|rgroup|toolbar|if|elseif|else|do|handle|elsehandle)\\b(?!.*\\bend(if|do|handle)\\b)",
+            "pattern": "^\\s*(define\\s+(function|method|object)|(setup|layout)\\s+form|frame|view|rgroup|toolbar|if|elseif|else|do|handle|elsehandle)\\b(?!.*\\bend(if|do|handle)\\b)",
             "flags": "i"
         },
         "decreaseIndentPattern": {

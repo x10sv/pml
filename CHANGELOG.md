@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- E3D `layout form` is recognised like `setup form` (PDMS, still valid): Outline, folding, indentation while typing and formatting now work in E3D forms, where the closing `exit` used to be treated as stray. The `pmlform` and `pmlformg` snippets now write `layout form`, without `VarChars` (the E3D default) (#51).
 - Formatter: **Format Document** (Shift+Alt+F) and **Format Selection** re-indent PML by its blocks, using your tab or space settings. Only leading whitespace changes; `($ … $)` comment contents and `$P` lines are kept as written. Setting `pml.format.keywordCase` (`preserve`, `lower`, `upper`) can also change the case of keywords outside strings and comments (#11).
 - Pasted PML is re-indented automatically (`editor.formatOnPaste` is on by default for PML files).
 - Opening a PML file whose indentation doesn't follow its blocks offers to format it: **Format**, **Not now** or **Don't ask again** (setting `pml.format.offerOnOpen`). Nothing changes unless you choose Format.

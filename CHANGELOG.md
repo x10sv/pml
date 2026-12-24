@@ -2,6 +2,13 @@
 
 All notable changes to the "pml" extension will be documented in this file.
 
+## [Unreleased]
+
+- **PML: Update Methods List** (Command Palette) writes the "Methods defined" table that AVEVA's PMLLIB forms and objects have in their header: each method call with its argument types, return type and description, sorted. It adds the section after the file header, or updates an existing table in place. Descriptions already in the table are kept; new methods take theirs from the comment above them (`Description:` in AVEVA's style, or a short comment). Run on an AVEVA form, it reproduces the existing table unchanged (#55).
+- Requires VS Code 1.85 or later.
+- The extension is now bundled into a single file, so the installed package is smaller.
+- Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).
+
 ## [0.2.0]
 
 - Bump `eslint-utils` from 1.3.1 to 1.4.2

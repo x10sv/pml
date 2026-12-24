@@ -1,9 +1,9 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import Uglifier from './Uglifier'
-import keywords from './keywords.json'
-import dictionary from './dictionary.json'
+import Uglifier from './Uglifier';
+import keywords from './keywords.json';
+import dictionary from './dictionary.json';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -11,7 +11,7 @@ export function activate(Context: vscode.ExtensionContext) {
     vscode.workspace.onDidChangeTextDocument(parseKeys);
 
     registerProviders(Context, parseKeys());
-    registerCommands(Context)
+    registerCommands(Context);
 
 }
 
@@ -19,22 +19,20 @@ export function activate(Context: vscode.ExtensionContext) {
 class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
     public provideDocumentSymbols(document: vscode.TextDocument, token: vscode.CancellationToken): Thenable<vscode.SymbolInformation[]> {
         return new Promise((resolve, reject) => {
-            var symbols: any[] = [];
+            const symbols: any[] = [];
 
-            // This line is here purely to satisfy linter
-            token = token;
 
-            for (var i = 0; i < document.lineCount; i++) {
-                var line = document.lineAt(i);
+            for (let i = 0; i < document.lineCount; i++) {
+                const line = document.lineAt(i);
 
-                let lineTrimmed: string = line.text.trim();
+                const lineTrimmed: string = line.text.trim();
 
                 if (lineTrimmed.toLowerCase().startsWith("define method .")) {
                     symbols.push({
                         name: line.text.substr(15),
                         kind: vscode.SymbolKind.Method,
                         location: new vscode.Location(document.uri, line.range)
-                    })
+                    });
                 }
 
                 if (lineTrimmed.toLowerCase().startsWith("define function ")) {
@@ -42,7 +40,7 @@ class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
                         name: line.text.substr(16),
                         kind: vscode.SymbolKind.Function,
                         location: new vscode.Location(document.uri, line.range)
-                    })
+                    });
                 }
             }
 
@@ -53,8 +51,8 @@ class PmlDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
 
 
 function registerProviders(Context: vscode.ExtensionContext, knownVariables: any) {
-    let subscriptions = Context.subscriptions;
-    let langs = vscode.languages;
+    const subscriptions = Context.subscriptions;
+    const langs = vscode.languages;
 
 
     subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralKeyboards()));
@@ -68,8 +66,7 @@ function registerProviders(Context: vscode.ExtensionContext, knownVariables: any
 
 
 function registerCommands(Context: vscode.ExtensionContext) {
-    let subscriptions = Context.subscriptions;
-    let langs = vscode.languages;
+    const subscriptions = Context.subscriptions;
 
     subscriptions.push(Uglifier);
 }
@@ -78,15 +75,15 @@ class DocumentMethods {
 
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
 
-        let methods: Array<vscode.CompletionItem> = [];
+        const methods: Array<vscode.CompletionItem> = [];
 
-        for (var i = 0; i < document.lineCount; i++) {
-            var line = document.lineAt(i);
+        for (let i = 0; i < document.lineCount; i++) {
+            const line = document.lineAt(i);
 
-            let lineTrimmed: string = line.text.trim();
+            const lineTrimmed: string = line.text.trim();
 
             if (lineTrimmed.toLowerCase().startsWith("define method .")) {
-                let methodName = line.text.substr(15);
+                const methodName = line.text.substr(15);
                 methods.push(new vscode.CompletionItem(methodName, vscode.CompletionItemKind.Method));
             }
 
@@ -126,9 +123,9 @@ class GeneralMethods {
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
 
         const filteredGeneralMethods = dictionary.filter(methods => methods.library === "General");
-        let Methods = (filteredGeneralMethods[0].methods).map(method => {
+        const Methods = (filteredGeneralMethods[0].methods).map(method => {
 
-            let item = new vscode.CompletionItem(method.label, vscode.CompletionItemKind.Method);
+            const item = new vscode.CompletionItem(method.label, vscode.CompletionItemKind.Method);
 
             if (method.snippet) {
                 item.insertText = new vscode.SnippetString(method.snippet);
@@ -215,28 +212,28 @@ function parseKeys() {
         return; // no editor
     }
 
-    let {
+    const {
         document
     } = vscode.window.activeTextEditor;
 
-    var lines = document.lineCount;
+    const lines = document.lineCount;
 
-    var varString: { name: string, type: string, from: Number, to: Number | null, global: Boolean };
-    var variables: any[] = [];
+    let varString: { name: string, type: string, from: number, to: number | null, global: boolean };
+    const variables: any[] = [];
 
     for (let l = 0; l < lines; l++) {
-        var lineContent = document.lineAt(l).text
+        let lineContent = document.lineAt(l).text;
 
         //replace consecutive spaces with one space
-        lineContent = lineContent.replace(/[ ]{2,}/g, '')
+        lineContent = lineContent.replace(/[ ]{2,}/g, '');
 
         // Disregards commented lines
         if (!lineContent.startsWith('--')) {
-            var regex = /(?:^|[^!])!+(\w+)/g;
-            var match;
-            var type = "";
-            var from = 0;
-            var global;
+            const regex = /(?:^|[^!])!+(\w+)/g;
+            let match;
+            let type = "";
+            let from = 0;
+            let global;
 
             if (lineContent.toLowerCase().startsWith('define ') || lineContent.toLowerCase().startsWith('endmethod')) {
 
@@ -251,10 +248,10 @@ function parseKeys() {
 
             }
 
-            while (match = regex.exec(lineContent)) {
-                if (match && match[1] != "this") {
+            while ((match = regex.exec(lineContent)) !== null) {
+                if (match && match[1] !== "this") {
 
-                    var to = null;
+                    let to = null;
                     from = l;
 
                     //set the global variable valid up to the end of the file
@@ -377,7 +374,7 @@ function parseKeys() {
                         type = "Collection";
                     }
 
-                    var ArrayRegex = new RegExp("!" + match[1] + "\\[\\d+\\]", 'g');
+                    const ArrayRegex = new RegExp("!" + match[1] + "\\[\\d+\\]", 'g');
 
                     if (lineContent.toLowerCase().includes('!' + match[1].toLowerCase() + ' is array')
                         || lineContent.toLowerCase().includes('!' + match[1].toLowerCase() + ' = array(')
@@ -407,7 +404,7 @@ function parseKeys() {
                         type = "gadget";
                     }
 
-                    var RealRegex = new RegExp("!" + match[1] + "\\s+=\\s+\\d+", 'g');
+                    const RealRegex = new RegExp("!" + match[1] + "\\s+=\\s+\\d+", 'g');
 
                     if (lineContent.toLowerCase().includes('!' + match[1].toLowerCase() + ' is real')
                         || RealRegex.exec(lineContent)
@@ -436,7 +433,7 @@ function parseKeys() {
                         global: global
                     };
 
-                    var filterTo = variables.filter(variable => (variable.name === varString.name && variable.to === varString.to));
+                    const filterTo = variables.filter(variable => (variable.name === varString.name && variable.to === varString.to));
 
                     if (filterTo.length === 0) {
                         variables.push(varString);
@@ -461,16 +458,9 @@ function parseKeys() {
 
     }
 
-    var Recognized = variables.filter(variable => (variable.type !== null));
+    const Recognized = variables.filter(variable => (variable.type !== null));
 
     return Recognized;
 }
 
 
-function endsWithAny(suffixes: any, string: string, delim: string) {
-    for (let suffix of suffixes) {
-        if (string.endsWith(suffix + delim))
-            return true;
-    }
-    return false;
-}

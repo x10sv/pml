@@ -20,7 +20,6 @@
     "Other"
   ],
   "activationEvents": [
-    "*",
     "onLanguage:pml",
     "onCommand:extension.pmlUglify"
   ],

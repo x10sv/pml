@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- Snippets named after the PML keyword, using `|...|` strings, each listed once: `if`, `ifelse`, `ifelseif`, `elseif`, `do` (values), `doindices`, `dofrom`, `doby`, `doloop` (with `break if`), `skip`, `break`, `handle` (any), `handlecode`, `handleelse`, `elsehandle`, `method`, `function`, `member`, `return`, and gadgets `button` (with callback), `buttoncontrol` (OK/APPLY/CANCEL/RESET/HELP), `toggle`, `text`, `textpane`, `option`, `combo`, `list`, `listmultiple`, `paragraph`, `frame`, `tabset`, `container`. Block snippets also work with **Surround With** on selected lines. The old `pml…` snippets are unchanged.
 - The Outline is now a tree: objects show their members and methods; forms show their frames, gadgets, members and methods, with frames nested. Names no longer include parameter text, which is shown as detail instead, and each entry covers its whole block (#30).
 - A method picked after `!this.` inserts the call, such as `rename()` with the cursor between the brackets, instead of its parameter declarations (#30).
 - No keyword, variable or method suggestions inside comments (`--`, `$*`, `($ ... $)`). Inside strings, only `!this.` methods are suggested, for callbacks such as `|!this.apply()|` (#29).

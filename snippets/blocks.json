@@ -1,0 +1,172 @@
+{
+    "if": {
+        "prefix": "if",
+        "body": [
+            "if (${1:condition}) then",
+            "\t${TM_SELECTED_TEXT}$0",
+            "endif"
+        ],
+        "description": "if … endif"
+    },
+    "if else": {
+        "prefix": "ifelse",
+        "body": [
+            "if (${1:condition}) then",
+            "\t${TM_SELECTED_TEXT}$2",
+            "else",
+            "\t$0",
+            "endif"
+        ],
+        "description": "if … else … endif"
+    },
+    "if elseif else": {
+        "prefix": "ifelseif",
+        "body": [
+            "if (${1:condition}) then",
+            "\t${TM_SELECTED_TEXT}$2",
+            "elseif (${3:condition}) then",
+            "\t$4",
+            "else",
+            "\t$0",
+            "endif"
+        ],
+        "description": "if … elseif … else … endif"
+    },
+    "elseif": {
+        "prefix": "elseif",
+        "body": [
+            "elseif (${1:condition}) then",
+            "\t$0"
+        ],
+        "description": "elseif branch"
+    },
+    "do values": {
+        "prefix": "do",
+        "body": [
+            "do !${1:item} values !${2:items}",
+            "\t${TM_SELECTED_TEXT}$0",
+            "enddo"
+        ],
+        "description": "do !item values !items … enddo"
+    },
+    "do indices": {
+        "prefix": "doindices",
+        "body": [
+            "do !${1:index} indices !${2:items}",
+            "\t${TM_SELECTED_TEXT}$0",
+            "enddo"
+        ],
+        "description": "do !index indices !items … enddo"
+    },
+    "do from to": {
+        "prefix": "dofrom",
+        "body": [
+            "do !${1:i} from ${2:1} to ${3:10}",
+            "\t${TM_SELECTED_TEXT}$0",
+            "enddo"
+        ],
+        "description": "do !i from 1 to 10 … enddo"
+    },
+    "do from to by": {
+        "prefix": "doby",
+        "body": [
+            "do !${1:i} from ${2:1} to ${3:10} by ${4:2}",
+            "\t${TM_SELECTED_TEXT}$0",
+            "enddo"
+        ],
+        "description": "do !i from 1 to 10 by 2 … enddo"
+    },
+    "do loop": {
+        "prefix": "doloop",
+        "body": [
+            "do",
+            "\t${TM_SELECTED_TEXT}$0",
+            "\tbreak if (${1:condition})",
+            "enddo"
+        ],
+        "description": "do … break if … enddo"
+    },
+    "skip if": {
+        "prefix": "skip",
+        "body": [
+            "skip if (${1:condition})"
+        ],
+        "description": "Skip to the next loop iteration if the condition is true"
+    },
+    "break if": {
+        "prefix": "break",
+        "body": [
+            "break if (${1:condition})"
+        ],
+        "description": "Leave the loop if the condition is true"
+    },
+    "handle any": {
+        "prefix": "handle",
+        "body": [
+            "${TM_SELECTED_TEXT}handle any",
+            "\t$0",
+            "endhandle"
+        ],
+        "description": "handle any … endhandle, after the command that may fail"
+    },
+    "handle error code": {
+        "prefix": "handlecode",
+        "body": [
+            "${TM_SELECTED_TEXT}handle (${1:41}, ${2:12})",
+            "\t$0",
+            "endhandle"
+        ],
+        "description": "handle (module, error) … endhandle"
+    },
+    "handle elsehandle": {
+        "prefix": "handleelse",
+        "body": [
+            "${TM_SELECTED_TEXT}handle (${1:41}, ${2:12})",
+            "\t$3",
+            "elsehandle any",
+            "\t$0",
+            "endhandle"
+        ],
+        "description": "handle (module, error) … elsehandle any … endhandle"
+    },
+    "elsehandle": {
+        "prefix": "elsehandle",
+        "body": [
+            "elsehandle ${1|any,none|}",
+            "\t$0"
+        ],
+        "description": "elsehandle branch"
+    },
+    "define method": {
+        "prefix": "method",
+        "body": [
+            "define method .${1:name}($2)",
+            "\t$0",
+            "endmethod"
+        ],
+        "description": "define method … endmethod"
+    },
+    "define function": {
+        "prefix": "function",
+        "body": [
+            "define function !!${1:$TM_FILENAME_BASE}($2)",
+            "\t$0",
+            "endfunction"
+        ],
+        "description": "define function … endfunction"
+    },
+    "member": {
+        "prefix": "member",
+        "body": [
+            "member .${1:name} is ${2|STRING,REAL,BOOLEAN,ARRAY,DBREF,ANY|}"
+        ],
+        "description": "Member of an object or form"
+    },
+    "return": {
+        "prefix": "return",
+        "body": [
+            "return ${1:!result}"
+        ],
+        "description": "Return a value from a function or method"
+    }
+}

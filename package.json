@@ -84,6 +84,14 @@
       {
         "language": "pml",
         "path": "./snippets/helpers.json"
+      },
+      {
+        "language": "pml",
+        "path": "./snippets/blocks.json"
+      },
+      {
+        "language": "pml",
+        "path": "./snippets/gadgets.json"
       }
     ],
     "commands": [

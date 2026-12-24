@@ -4,9 +4,12 @@ import * as vscode from 'vscode';
 import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
+import { registerFileTemplates } from './fileTemplates';
 
 
 export function activate(Context: vscode.ExtensionContext) {
+
+    registerFileTemplates(Context);
 
     vscode.workspace.onDidChangeTextDocument(parseKeys);
 

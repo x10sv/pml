@@ -90,13 +90,46 @@
       {
         "command": "extension.pmlUglify",
         "title": "PML Uglify"
+      },
+      {
+        "command": "pml.insertFileTemplate",
+        "title": "Insert File Template",
+        "category": "PML"
+      },
+      {
+        "command": "pml.insertHeader",
+        "title": "Insert Header",
+        "category": "PML"
       }
     ],
     "breakpoints": [
       {
         "language": "pml"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "PML",
+      "properties": {
+        "pml.newFile.template": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Fill a new, empty PML file with a header and the skeleton for its extension (`layout form` for `.pmlfrm`, `define object` for `.pmlobj`, `define function` for `.pmlfnc`), named after the file."
+        },
+        "pml.header.company": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Company for the copyright line of the file header. Leave empty to omit the copyright line."
+        },
+        "pml.header.author": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Author for the file header. Empty: your Windows user name. A team can replace the whole header with `.vscode/pml-header.txt` in the workspace folder, using `${author}`, `${company}`, `${file}`, `${type}`, `${date}`, `${year}` and `${description}`."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

@@ -1,0 +1,11 @@
+-- Same function written in uppercase
+DEFINE FUNCTION !!upperCount(!items IS ARRAY) IS REAL
+   !total = 0
+   DO !item VALUES !items
+      IF (!item.Unset()) THEN
+         SKIP
+      ENDIF
+      !total = !total + 1
+   ENDDO
+   RETURN !total
+ENDFUNCTION

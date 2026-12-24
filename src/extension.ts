@@ -7,6 +7,7 @@ import dictionary from './dictionary.json';
 import { TextContext, textContextAt } from './textContext';
 import { parsePml } from './blocks';
 import { allMethods, documentLines, PmlDocumentSymbolProvider } from './outline';
+import { PmlFoldingRangeProvider } from './folding';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -26,6 +27,7 @@ function registerProviders(Context: vscode.ExtensionContext) {
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new GeneralMethods())));
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new VariableMethods())));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
+    subscriptions.push(langs.registerFoldingRangeProvider("pml", new PmlFoldingRangeProvider()));
 
     // Strings too: callback strings such as |!this.apply()| hold PML code.
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code', 'string'], new DocumentMethods()), '.'));

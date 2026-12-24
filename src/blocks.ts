@@ -27,6 +27,8 @@ export interface PmlNode {
 	nameEnd: number;
 	/** False when the closing keyword is missing; endLine is then the last line of the file. */
 	closed: boolean;
+	/** Lines where another branch starts: elseif/else in an if, elsehandle in a handle. */
+	branches: number[];
 	children: PmlNode[];
 }
 
@@ -51,6 +53,12 @@ const CLOSERS: { pattern: RegExp; closes: NodeKind[] }[] = [
 	{ pattern: /^endif\b/i, closes: ['if'] },
 	{ pattern: /^enddo\b/i, closes: ['do'] },
 	{ pattern: /^endhandle\b/i, closes: ['handle'] },
+];
+
+const BRANCHES: { pattern: RegExp; of: NodeKind }[] = [
+	{ pattern: /^elseif\b/i, of: 'if' },
+	{ pattern: /^else\b/i, of: 'if' },
+	{ pattern: /^elsehandle\b/i, of: 'handle' },
 ];
 
 const MEMBER = /^member\s+(\.\w+)\s+is\s+(\w+)/i;
@@ -85,6 +93,15 @@ export function parsePml(lines: readonly string[]): PmlNode[] {
 				const node = stack.pop()!;
 				node.endLine = lineNumber;
 				node.closed = true;
+			}
+			continue;
+		}
+
+		const branch = BRANCHES.find(b => b.pattern.test(statement));
+		if (branch) {
+			const top = stack[stack.length - 1];
+			if (top?.kind === branch.of) {
+				top.branches.push(lineNumber);
 			}
 			continue;
 		}
@@ -134,6 +151,7 @@ function makeNode(kind: NodeKind, original: string, indent: number, match: RegEx
 		nameStart,
 		nameEnd: nameStart + name.length,
 		closed: true,
+		branches: [],
 		children: [],
 	};
 }

@@ -96,6 +96,26 @@ export function textContextAt(document: vscode.TextDocument, position: vscode.Po
 	return scanLine(document.lineAt(position.line).text, inBlockComment).cursor[position.character];
 }
 
+/** First and last line of every `($ ... $)` comment that spans more than one line (unclosed: to the last line). */
+export function blockCommentLines(lines: readonly string[]): { start: number; end: number }[] {
+	const blocks: { start: number; end: number }[] = [];
+	let inBlockComment = false;
+	let start = -1;
+	lines.forEach((text, line) => {
+		const wasIn = inBlockComment;
+		inBlockComment = scanLine(text, inBlockComment).inBlockComment;
+		if (!wasIn && inBlockComment) {
+			start = line;
+		} else if (wasIn && !inBlockComment) {
+			blocks.push({ start, end: line });
+		}
+	});
+	if (inBlockComment && start < lines.length - 1) {
+		blocks.push({ start, end: lines.length - 1 });
+	}
+	return blocks;
+}
+
 /**
  * Returns the lines with every comment and string character replaced by a space, so keywords inside them
  * are never mistaken for code. Positions stay the same as in the original lines.

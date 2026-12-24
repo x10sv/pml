@@ -79,6 +79,24 @@ suite('Block parser', () => {
 		]);
 	});
 
+	test('records where else, elseif and elsehandle branches start', () => {
+		const [method] = parsePml([
+			'define method .run()',
+			'   if (!a) then',
+			'   elseif (!b) then',
+			'   else',
+			'   endif',
+			'   handle any',
+			'   elsehandle (41, 12)',
+			'   endhandle',
+			'endmethod',
+		]);
+		const [ifBlock, handleBlock] = method.children;
+		assert.deepStrictEqual(ifBlock.branches, [2, 3]);
+		assert.deepStrictEqual(handleBlock.branches, [6]);
+		assert.deepStrictEqual(method.branches, []);
+	});
+
 	test('keywords in any case', () => {
 		assert.deepStrictEqual(shape(parsePml([
 			'DEFINE METHOD .Run()',

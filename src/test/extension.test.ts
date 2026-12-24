@@ -45,10 +45,15 @@ const objectWithMethods = [
 	'endmethod',
 ];
 
-async function symbolNames(document: vscode.TextDocument): Promise<string[]> {
-	const symbols = await vscode.commands.executeCommand<(vscode.SymbolInformation | vscode.DocumentSymbol)[]>(
+/** The outline as indented "name detail" lines. */
+async function outline(document: vscode.TextDocument): Promise<string[]> {
+	const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>(
 		'vscode.executeDocumentSymbolProvider', document.uri);
-	return (symbols ?? []).map(symbol => symbol.name);
+	const lines = (items: vscode.DocumentSymbol[], indent: string): string[] => items.flatMap(symbol => [
+		`${indent}${symbol.name}${symbol.detail ? ' ' + symbol.detail : ''}`,
+		...lines(symbol.children, indent + '  '),
+	]);
+	return lines(symbols ?? [], '');
 }
 
 suite('Activation', () => {
@@ -104,14 +109,27 @@ suite('Completion', () => {
 	test('offers the methods of the file after "!this."', async () => {
 		const [document, position] = await openText(objectWithMethods, 1);
 		const labels = await completionLabels(document, position, '.');
-		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+		assert.ok(labels.includes('rename'), 'missing method "rename"');
 	});
 
 	test('offers the methods after "!THIS." in uppercase', async () => {
 		const lines = objectWithMethods.map(line => line.replace('!this.', '!THIS.'));
 		const [document, position] = await openText(lines, 1);
 		const labels = await completionLabels(document, position, '.');
-		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+		assert.ok(labels.includes('rename'), 'missing method "rename"');
+	});
+
+	test('a picked method inserts the call, not its parameter declarations', async () => {
+		const [document, position] = await openText(objectWithMethods, 1);
+		const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+			'vscode.executeCompletionItemProvider', document.uri, position, '.');
+		const insertTextOf = (label: string) => {
+			const item = list.items.find(candidate => candidate.label === label);
+			assert.ok(item, `missing method "${label}"`);
+			return typeof item.insertText === 'string' ? item.insertText : item.insertText?.value;
+		};
+		assert.strictEqual(insertTextOf('rename'), 'rename($1)');
+		assert.strictEqual(insertTextOf('sampleObject'), 'sampleObject()');
 	});
 
 	test('offers nothing inside a comment', async () => {
@@ -132,31 +150,59 @@ suite('Completion', () => {
 		const lines = [...objectWithMethods, "button .ok |OK| callback |!this."];
 		const [document, position] = await openText(lines, lines.length - 1);
 		const labels = await completionLabels(document, position, '.');
-		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+		assert.ok(labels.includes('rename'), 'missing method "rename"');
 	});
 
 	test('does not offer the methods of the file after another variable', async () => {
 		const [document, position] = await openText(objectWithMethods, 2);
 		const labels = await completionLabels(document, position, '.');
-		assert.ok(!labels.some(label => label.startsWith('rename(')), 'method offered after "!item."');
+		assert.ok(!labels.includes('rename'), 'method offered after "!item."');
 	});
 });
 
 suite('Outline', () => {
-	test('lists functions', async () => {
-		const names = await symbolNames(await open('sampleCount.pmlfnc'));
-		assert.ok(names.some(name => name.startsWith('!!sampleCount')), `got ${JSON.stringify(names)}`);
+	test('function, with its parameters as detail', async () => {
+		assert.deepStrictEqual(await outline(await open('sampleCount.pmlfnc')), ['!!sampleCount (!items is ARRAY)']);
 	});
 
-	test('lists functions written in uppercase', async () => {
-		const names = await symbolNames(await open('upperCount.pmlfnc'));
-		assert.ok(names.some(name => name.startsWith('!!upperCount')), `got ${JSON.stringify(names)}`);
+	test('function written in uppercase', async () => {
+		assert.deepStrictEqual(await outline(await open('upperCount.pmlfnc')), ['!!upperCount (!items IS ARRAY)']);
 	});
 
-	test('lists methods', async () => {
-		const names = await symbolNames(await open('sampleform.pmlfrm'));
-		for (const method of ['sampleForm', 'apply']) {
-			assert.ok(names.some(name => name.startsWith(method)), `missing "${method}" in ${JSON.stringify(names)}`);
-		}
+	test('object > member and methods', async () => {
+		assert.deepStrictEqual(await outline(await open('sampleobject.pmlobj')), [
+			'SAMPLEOBJECT',
+			'  .name STRING',
+			'  .sampleObject ()',
+			'  .rename (!newName is STRING)',
+		]);
+	});
+
+	test('form > frames, gadgets, member and methods', async () => {
+		assert.deepStrictEqual(await outline(await open('nestedform.pmlfrm')), [
+			'!!nestedForm',
+			'  .count REAL',
+			'  .inputs',
+			'    .name text',
+			'    .active toggle',
+			'  .results',
+			'    .inner',
+			'      .items list',
+			'  .apply button',
+			'  .nestedForm ()',
+			'  .apply ()',
+		]);
+	});
+
+	test('symbols cover their whole block, and select the name', async () => {
+		const document = await open('nestedform.pmlfrm');
+		const [form] = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri);
+		assert.strictEqual(form.range.start.line, 1);
+		const lastEndmethod = document.getText().split(/\r?\n/).lastIndexOf('endmethod');
+		assert.strictEqual(form.range.end.line, lastEndmethod, 'form range should reach its last method');
+		assert.strictEqual(document.getText(form.selectionRange), '!!nestedForm');
+		const apply = form.children.find(symbol => symbol.name === '.apply' && symbol.kind === vscode.SymbolKind.Method);
+		assert.ok(apply);
+		assert.strictEqual(document.lineAt(apply.range.end.line).text, 'endmethod');
 	});
 });

@@ -6,55 +6,55 @@ export default vscode.commands.registerCommand("extension.pmlUglify", () => {
 	if (!vscode.window.activeTextEditor) {
 		return; // no editor
 	}
-	let {
+	const {
 		document
 	} = vscode.window.activeTextEditor;
 
-	var lines = document.lineCount;
-	var lastLine = document.lineAt(lines - 1);
-	var start = new vscode.Position(0, 0);
-	var end = new vscode.Position(lastLine.lineNumber, lastLine.text.length);
+	const lines = document.lineCount;
+	const lastLine = document.lineAt(lines - 1);
+	const start = new vscode.Position(0, 0);
+	const end = new vscode.Position(lastLine.lineNumber, lastLine.text.length);
 
-	var variables: string[] = [];
+	const variables: string[] = [];
 
-	var newContent = "--<001>-- Published PML 1.0 SP1 >--\n";
+	let newContent = "--<001>-- Published PML 1.0 SP1 >--\n";
 
 	for (let l = 0; l < lines; l++) {
-		var lineContent = document.lineAt(l).text
+		let lineContent = document.lineAt(l).text;
 
 		//first we remove the commented lines
-		lineContent = lineContent.replace(/[\s+]?--.*/g, '')
+		lineContent = lineContent.replace(/[\s+]?--.*/g, '');
 
 		// and the inline comments
-		lineContent = lineContent.replace(/\$\*.*/g, '')
+		lineContent = lineContent.replace(/\$\*.*/g, '');
 
 		//then we remove the comented blocks
 		// Those start with "($""  and end with "$)"
 		// I should mark the start and end of those and cut them off the result
 
 		//then we perform some trimming
-		lineContent = lineContent.replace(/^[ ]+|[	]+$/g, '')
+		lineContent = lineContent.replace(/^[ ]+|[\t]+$/g, '');
 
 
 		//replace consecutive spaces with only one space
-		lineContent = lineContent.replace(/[ ]{2,}/g, '')
+		lineContent = lineContent.replace(/[ ]{2,}/g, '');
 
-		var regex = /(?:^|[^!])!(\w+)/g;
-		var match;
-		var varString: string = "";
+		const regex = /(?:^|[^!])!(\w+)/g;
+		let match;
+		let varString: string = "";
 
-		while (match = regex.exec(lineContent)) {
-			if (match && match[1] != "this") {
+		while ((match = regex.exec(lineContent)) !== null) {
+			if (match && match[1] !== "this") {
 
-				var newVar: string = "";
+				let newVar: string = "";
 
 				varString = match[1];
 
-				if (!variables.hasOwnProperty(varString)) {
+				if (!Object.prototype.hasOwnProperty.call(variables, varString)) {
 
-					var randVar = "v" + Array.apply(0, Array(20)).map(function () {
+					const randVar = "v" + Array.apply(0, Array(20)).map(function () {
 						return (function (charset) {
-							return charset.charAt(Math.floor(Math.random() * charset.length))
+							return charset.charAt(Math.floor(Math.random() * charset.length));
 						}('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'));
 					}).join('');
 
@@ -74,8 +74,8 @@ export default vscode.commands.registerCommand("extension.pmlUglify", () => {
 
 		// Mess up the cases
 		// TO DO: mess up with the cases outside quoted text (now the whole line is excluded based on some basic logic)
-		if (lineContent.indexOf("'") == -1 && lineContent.indexOf("|") == -1 && lineContent.indexOf('"') == -1 && lineContent.indexOf("$P") == -1 && lineContent.indexOf("$p") == -1 && lineContent.indexOf("CE") == -1) {
-			lineContent = randomizeCase(lineContent)
+		if (lineContent.indexOf("'") === -1 && lineContent.indexOf("|") === -1 && lineContent.indexOf('"') === -1 && lineContent.indexOf("$P") === -1 && lineContent.indexOf("$p") === -1 && lineContent.indexOf("CE") === -1) {
+			lineContent = randomizeCase(lineContent);
 		}
 
 
@@ -86,7 +86,7 @@ export default vscode.commands.registerCommand("extension.pmlUglify", () => {
 
 	}
 
-	var selection = new vscode.Selection(start, end);
+	const selection = new vscode.Selection(start, end);
 	vscode.window.activeTextEditor.edit((builder) => {
 		builder.replace(selection, newContent);
 	});
@@ -98,8 +98,8 @@ export default vscode.commands.registerCommand("extension.pmlUglify", () => {
 
 
 export function randomizeCase(Str: string) {
-    var Randomized = Str.split('').map(function (v) {
-        var chance = Math.round(Math.random());
+    const Randomized = Str.split('').map(function (v) {
+        const chance = Math.round(Math.random());
         return v = chance ? v.toUpperCase() : v.toLowerCase();
     }).join('');
 

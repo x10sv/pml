@@ -4,6 +4,8 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- New PML files start filled in: creating an empty `.pmlfrm`, `.pmlobj` or `.pmlfnc` file adds a header and the skeleton named after the file (`layout form !!name … exit` with its constructor, `define object` with its constructor, `define function`). Other PML files get the header. Tab moves through the description and the placeholders; Ctrl+Z removes it all. Setting `pml.newFile.template` turns this off (#53).
+- File header in the style of AVEVA's PMLLIB files: copyright, file, type, author, date and description. Settings `pml.header.company` and `pml.header.author` (default: your Windows user name). A team can use its own header with `.vscode/pml-header.txt` in the workspace folder and the fields `${author}`, `${company}`, `${file}`, `${type}`, `${date}`, `${year}`, `${description}`. Type `header` or run **PML: Insert Header** to add it to an existing file; **PML: Insert File Template** fills an empty one.
 - Requires VS Code 1.85 or later.
 - The extension is now bundled into a single file, so the installed package is smaller.
 - Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).

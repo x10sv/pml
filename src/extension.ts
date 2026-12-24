@@ -5,6 +5,7 @@ import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
 import { TextContext, textContextAt } from './textContext';
+import { DocumentWords } from './documentWords';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -57,6 +58,7 @@ function registerProviders(Context: vscode.ExtensionContext) {
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new GeneralKeyboards())));
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new GeneralMethods())));
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new VariableMethods())));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new DocumentWords())));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
 
     // Strings too: callback strings such as |!this.apply()| hold PML code.

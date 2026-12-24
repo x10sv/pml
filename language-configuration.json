@@ -27,6 +27,9 @@
         ["'", "'"],
         ["|", "|"]
     ],
+    // a word: !local and !!global variables count as one word with their !, so double-click,
+    // whole-word search and completion filtering take the name as written
+    "wordPattern": "(-?\\d*\\.\\d\\w*)|(!{0,2}[^`~!@#$%^&*()\\-=+\\[{\\]}\\\\|;:'\",.<>/?\\s]+)",
     "folding": {
         "markers": {
             "start": "^\\s*//\\s*#?region\\b",

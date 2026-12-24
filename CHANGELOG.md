@@ -2,6 +2,11 @@
 
 All notable changes to the "pml" extension will be documented in this file.
 
+## [Unreleased]
+
+- Keywords such as `IF`, `DO`, `ENDDO`, `HANDLE` and `USING` are now highlighted in any case, not only lowercase (#28).
+- Folding regions now use PML comments: `-- #region` and `-- #endregion` (#34).
+
 ## [0.2.0]
 
 - Bump `eslint-utils` from 1.3.1 to 1.4.2

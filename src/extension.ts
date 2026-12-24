@@ -6,7 +6,7 @@ import keywords from './keywords.json';
 import dictionary from './dictionary.json';
 import { TextContext, textContextAt } from './textContext';
 import { parsePml } from './blocks';
-import { allMethods, documentLines, PmlDocumentSymbolProvider } from './outline';
+import { allMethods, allThisFields, documentLines, PmlDocumentSymbolProvider } from './outline';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -62,7 +62,8 @@ class DocumentMethods {
             return undefined;
         }
 
-        return allMethods(parsePml(documentLines(document))).map(method => {
+        const nodes = parsePml(documentLines(document));
+        const methods = allMethods(nodes).map(method => {
             const name = method.name.substring(1); // without the leading dot
             const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Method);
             item.detail = method.detail || '()';
@@ -71,6 +72,21 @@ class DocumentMethods {
             item.insertText = new vscode.SnippetString(hasParameters ? `${name}($1)` : `${name}()`);
             return item;
         });
+
+        // Members (member .count is REAL), gadgets (button .apply) and frames, inserted by name.
+        // PML gadget names belong to the form, so gadgets inside frames are reached directly: !this.items.
+        const seen = new Set<string>();
+        const fields = allThisFields(nodes).filter(node => {
+            const key = node.name.toLowerCase();
+            return !seen.has(key) && seen.add(key);
+        }).map(node => {
+            const kind = node.kind === 'member' ? vscode.CompletionItemKind.Field : vscode.CompletionItemKind.Property;
+            const item = new vscode.CompletionItem(node.name.substring(1), kind);
+            item.detail = node.kind === 'member' ? `member is ${node.detail}` : (node.kind === 'frame' ? 'frame' : node.detail);
+            return item;
+        });
+
+        return [...methods, ...fields];
 
     }
 }

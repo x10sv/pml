@@ -90,13 +90,26 @@
       {
         "command": "extension.pmlUglify",
         "title": "PML Uglify"
+      },
+      {
+        "command": "pml.updateMethodsList",
+        "title": "Update Methods List",
+        "category": "PML"
       }
     ],
     "breakpoints": [
       {
         "language": "pml"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "pml.updateMethodsList",
+          "when": "editorLangId == pml"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

@@ -142,6 +142,65 @@ suite('Completion', () => {
 	});
 });
 
+suite('Words of the file', () => {
+	const lines = [
+		'define method .exportResults()',
+		'   !browser = object PMLFileBrowser(|Save|)',
+		'   !browser.show(!exportPath)',
+		'   PML',
+		'   ',
+		'   !this.',
+		'endmethod',
+	];
+
+	/** The words offered: VS Code's own word suggestions only appear when no extension offers anything. */
+	async function words(line: number, column?: number): Promise<vscode.CompletionItem[]> {
+		const [document, end] = await openText(lines, line);
+		const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+			'vscode.executeCompletionItemProvider', document.uri, column === undefined ? end : new vscode.Position(line, column));
+		return list.items.filter(item => item.kind === vscode.CompletionItemKind.Text);
+	}
+
+	const labelOf = (item: vscode.CompletionItem) => typeof item.label === 'string' ? item.label : item.label.label;
+
+	test('offers words already typed in the file, as written', async () => {
+		const labels = (await words(4)).map(labelOf);
+		for (const word of ['PMLFileBrowser', 'exportResults', 'Save']) {
+			assert.ok(labels.includes(word), `missing word "${word}"`);
+		}
+	});
+
+	test('does not offer keywords, variables or short words as words', async () => {
+		const labels = (await words(4)).map(labelOf);
+		for (const word of ['define', 'object', 'endmethod', 'show', 'browser', 'exportPath', 'this']) {
+			assert.ok(!labels.includes(word), `"${word}" offered as a word`);
+		}
+	});
+
+	test('does not offer the word being typed back', async () => {
+		const labels = (await words(3)).map(labelOf);
+		assert.ok(!labels.includes('PML'), '"PML" is the word being typed');
+	});
+
+	test('ranks words below other suggestions', async () => {
+		const item = (await words(4)).find(candidate => labelOf(candidate) === 'PMLFileBrowser');
+		assert.ok(item?.sortText?.startsWith('~'), 'words should sort after keywords and variables');
+	});
+
+	test('offers no words after "!" or "!this."', async () => {
+		assert.deepStrictEqual((await words(5)).map(labelOf), []);
+		assert.deepStrictEqual((await words(2, 4)).map(labelOf), []);
+	});
+
+	test('a variable is one word with its "!" or "!!"', async () => {
+		const document = await vscode.workspace.openTextDocument({ language: 'pml', content: '!!myGlobal = !local.size()' });
+		const word = (column: number) => document.getText(document.getWordRangeAtPosition(new vscode.Position(0, column)));
+		assert.strictEqual(word(4), '!!myGlobal');
+		assert.strictEqual(word(16), '!local');
+		assert.strictEqual(word(21), 'size');
+	});
+});
+
 suite('Outline', () => {
 	test('lists functions', async () => {
 		const names = await symbolNames(await open('sampleCount.pmlfnc'));

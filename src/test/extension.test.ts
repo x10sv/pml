@@ -16,11 +16,27 @@ async function open(name: string): Promise<vscode.TextDocument> {
 	return document;
 }
 
-async function completionLabels(document: vscode.TextDocument, position: vscode.Position): Promise<string[]> {
+async function completionLabels(document: vscode.TextDocument, position: vscode.Position, triggerCharacter?: string): Promise<string[]> {
 	const list = await vscode.commands.executeCommand<vscode.CompletionList>(
-		'vscode.executeCompletionItemProvider', document.uri, position);
+		'vscode.executeCompletionItemProvider', document.uri, position, triggerCharacter);
 	return list.items.map(item => typeof item.label === 'string' ? item.label : item.label.label);
 }
+
+/** Opens an unsaved PML document; returns it with the position at the end of the given line. */
+async function openText(lines: string[], line: number): Promise<[vscode.TextDocument, vscode.Position]> {
+	const document = await vscode.workspace.openTextDocument({ language: 'pml', content: lines.join('\n') });
+	await vscode.window.showTextDocument(document);
+	return [document, new vscode.Position(line, lines[line].length)];
+}
+
+const objectWithMethods = [
+	'define method .sampleObject()',
+	'   !this.',
+	'   !item.',
+	'endmethod',
+	'define method .rename(!newName is STRING)',
+	'endmethod',
+];
 
 async function symbolNames(document: vscode.TextDocument): Promise<string[]> {
 	const symbols = await vscode.commands.executeCommand<(vscode.SymbolInformation | vscode.DocumentSymbol)[]>(
@@ -54,10 +70,47 @@ suite('Completion', () => {
 		}
 	});
 
-	test('offers the methods defined in the file', async () => {
-		const document = await open('sampleobject.pmlobj');
-		const labels = await completionLabels(document, new vscode.Position(6, 3));
+	test('offers the variables of the document being edited', async () => {
+		const document = await open('sampleCount.pmlfnc');
+		const labels = await completionLabels(document, new vscode.Position(3, 3));
+		for (const variable of ['!total', '!items']) {
+			assert.ok(labels.includes(variable), `missing variable "${variable}"`);
+		}
+	});
+
+	test('does not offer variables from another document', async () => {
+		await open('sampleCount.pmlfnc');
+		const document = await open('sampleform.pmlfrm');
+		const labels = await completionLabels(document, new vscode.Position(8, 0));
+		assert.ok(!labels.includes('!total'), '"!total" belongs to sampleCount.pmlfnc');
+	});
+
+	test('offers variables added after the document was opened', async () => {
+		const [document, position] = await openText(['!first = 1', ''], 1);
+		const editor = vscode.window.activeTextEditor;
+		assert.ok(editor);
+		await editor.edit(edit => edit.insert(position, '!second = 2\n'));
+		const labels = await completionLabels(document, new vscode.Position(2, 0));
+		assert.ok(labels.includes('!second'), 'missing variable "!second"');
+	});
+
+	test('offers the methods of the file after "!this."', async () => {
+		const [document, position] = await openText(objectWithMethods, 1);
+		const labels = await completionLabels(document, position, '.');
 		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+	});
+
+	test('offers the methods after "!THIS." in uppercase', async () => {
+		const lines = objectWithMethods.map(line => line.replace('!this.', '!THIS.'));
+		const [document, position] = await openText(lines, 1);
+		const labels = await completionLabels(document, position, '.');
+		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+	});
+
+	test('does not offer the methods of the file after another variable', async () => {
+		const [document, position] = await openText(objectWithMethods, 2);
+		const labels = await completionLabels(document, position, '.');
+		assert.ok(!labels.some(label => label.startsWith('rename(')), 'method offered after "!item."');
 	});
 });
 

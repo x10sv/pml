@@ -8,11 +8,14 @@ import { TextContext, textContextAt } from './textContext';
 import { parsePml } from './blocks';
 import { allMethods, documentLines, PmlDocumentSymbolProvider } from './outline';
 import { PmlFoldingRangeProvider } from './folding';
+import { PmlFormattingProvider } from './formatter';
+import { registerFormatOffer } from './formatOffer';
 
 
 export function activate(Context: vscode.ExtensionContext) {
 
     registerProviders(Context);
+    registerFormatOffer(Context);
     registerCommands(Context);
 
 }
@@ -28,6 +31,9 @@ function registerProviders(Context: vscode.ExtensionContext) {
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new VariableMethods())));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
     subscriptions.push(langs.registerFoldingRangeProvider("pml", new PmlFoldingRangeProvider()));
+    const formatter = new PmlFormattingProvider();
+    subscriptions.push(langs.registerDocumentFormattingEditProvider("pml", formatter));
+    subscriptions.push(langs.registerDocumentRangeFormattingEditProvider("pml", formatter));
 
     // Strings too: callback strings such as |!this.apply()| hold PML code.
     subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code', 'string'], new DocumentMethods()), '.'));

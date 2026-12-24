@@ -96,7 +96,39 @@
       {
         "language": "pml"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "PML",
+      "properties": {
+        "pml.format.keywordCase": {
+          "type": "string",
+          "enum": [
+            "preserve",
+            "lower",
+            "upper"
+          ],
+          "enumDescriptions": [
+            "Leave keywords as written.",
+            "Write keywords in lowercase: define, endmethod, if.",
+            "Write keywords in uppercase: DEFINE, ENDMETHOD, IF."
+          ],
+          "default": "preserve",
+          "scope": "resource",
+          "description": "Case of PML keywords when formatting. Strings, comments, variables and method names are never changed."
+        },
+        "pml.format.offerOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "When a PML file whose indentation does not follow its blocks is opened, offer to format it. Nothing changes unless you choose Format."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[pml]": {
+        "editor.formatOnPaste": true
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

@@ -1,70 +1,110 @@
 import * as vscode from 'vscode';
 
-/** Where a position sits, as far as completion is concerned. */
+/** Where a position or character sits: in code, a comment or a string. */
 export type TextContext = 'code' | 'comment' | 'string';
 
+interface ScannedLine {
+	/** Context of each character. Quote characters count as string, comment markers as comment. */
+	chars: TextContext[];
+	/** Context of a cursor at each offset 0..length, i.e. after the characters before it. */
+	cursor: TextContext[];
+	/** Whether a `($` block comment is still open at the end of the line. */
+	inBlockComment: boolean;
+}
+
 /**
- * Classifies a position in a PML document.
+ * Scans one line of PML.
  *
  * Comments: a line whose first non-blank text is `--`, `$*` to the end of the line, and `($ ... $)` blocks,
  * which may span lines. Strings: `'...'` and `|...|`, which end at the end of the line.
  */
-export function textContextAt(document: vscode.TextDocument, position: vscode.Position): TextContext {
-	let inBlockComment = false;
+function scanLine(text: string, inBlockComment: boolean): ScannedLine {
+	const chars: TextContext[] = new Array(text.length).fill('code');
+	const cursor: TextContext[] = new Array(text.length + 1).fill('code');
+	cursor[0] = inBlockComment ? 'comment' : 'code';
 
-	for (let lineNumber = 0; lineNumber <= position.line; lineNumber++) {
-		const text = document.lineAt(lineNumber).text;
-		const end = lineNumber === position.line ? position.character : text.length;
-		let quote: string | undefined;
-		let i = 0;
+	if (!inBlockComment && text.trimStart().startsWith('--')) {
+		const start = text.indexOf('--');
+		for (let i = start; i < text.length; i++) {
+			chars[i] = 'comment';
+		}
+		for (let i = start + 2; i <= text.length; i++) {
+			cursor[i] = 'comment';
+		}
+		return { chars, cursor, inBlockComment: false };
+	}
 
-		if (!inBlockComment && text.trimStart().startsWith('--')) {
-			if (lineNumber === position.line && end >= text.indexOf('--') + 2) {
-				return 'comment';
+	let quote: string | undefined;
+	let i = 0;
+	while (i < text.length) {
+		if (inBlockComment) {
+			chars[i] = 'comment';
+			if (text.startsWith('$)', i)) {
+				chars[i + 1] = 'comment';
+				cursor[i + 1] = 'comment';
+				cursor[i + 2] = 'code';
+				inBlockComment = false;
+				i += 2;
+			} else {
+				cursor[i + 1] = 'comment';
+				i++;
 			}
 			continue;
 		}
 
-		while (i < end) {
-			if (inBlockComment) {
-				if (text.startsWith('$)', i)) {
-					inBlockComment = false;
-					i += 2;
-				} else {
-					i++;
-				}
-				continue;
+		const char = text[i];
+		if (quote) {
+			chars[i] = 'string';
+			if (char === quote) {
+				quote = undefined;
 			}
-
-			const char = text[i];
-			if (quote) {
-				if (char === quote) {
-					quote = undefined;
-				}
-				i++;
-			} else if (char === '\'' || char === '|') {
-				quote = char;
-				i++;
-			} else if (text.startsWith('$*', i)) {
-				if (lineNumber === position.line && end >= i + 2) {
-					return 'comment';
-				}
-				break;
-			} else if (text.startsWith('($', i)) {
-				inBlockComment = true;
-				i += 2;
-			} else {
-				i++;
+			cursor[i + 1] = quote ? 'string' : 'code';
+			i++;
+		} else if (char === '\'' || char === '|') {
+			chars[i] = 'string';
+			quote = char;
+			cursor[i + 1] = 'string';
+			i++;
+		} else if (text.startsWith('$*', i)) {
+			for (let j = i; j < text.length; j++) {
+				chars[j] = 'comment';
 			}
-		}
-
-		if (lineNumber === position.line) {
-			if (inBlockComment) {
-				return 'comment';
+			for (let j = i + 2; j <= text.length; j++) {
+				cursor[j] = 'comment';
 			}
-			return quote ? 'string' : 'code';
+			break;
+		} else if (text.startsWith('($', i)) {
+			chars[i] = 'comment';
+			chars[i + 1] = 'comment';
+			cursor[i + 2] = 'comment';
+			inBlockComment = true;
+			i += 2;
+		} else {
+			i++;
 		}
 	}
 
-	return 'code';
+	return { chars, cursor, inBlockComment };
+}
+
+/** Classifies a cursor position in a PML document. */
+export function textContextAt(document: vscode.TextDocument, position: vscode.Position): TextContext {
+	let inBlockComment = false;
+	for (let line = 0; line < position.line; line++) {
+		inBlockComment = scanLine(document.lineAt(line).text, inBlockComment).inBlockComment;
+	}
+	return scanLine(document.lineAt(position.line).text, inBlockComment).cursor[position.character];
+}
+
+/**
+ * Returns the lines with every comment and string character replaced by a space, so keywords inside them
+ * are never mistaken for code. Positions stay the same as in the original lines.
+ */
+export function codeOnly(lines: readonly string[]): string[] {
+	let inBlockComment = false;
+	return lines.map(text => {
+		const scanned = scanLine(text, inBlockComment);
+		inBlockComment = scanned.inBlockComment;
+		return Array.from(text, (char, i) => scanned.chars[i] === 'code' ? char : ' ').join('');
+	});
 }

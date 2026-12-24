@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- Indentation while typing: Enter after a line that opens a block (`define`, `setup form`, `frame`, `if`, `elseif`, `else`, `do`, `handle`, `elsehandle`) indents the next line, and typing `endmethod`, `endfunction`, `endobject`, `exit`, `endif`, `enddo`, `endhandle`, `else`, `elseif` or `elsehandle` moves the line back. Works in any case.
 - Folding follows PML blocks instead of indentation: `define` … `endmethod`/`endfunction`/`endobject`, `setup form` and `frame` … `exit`, `if`, `do` and `handle` blocks (each `elseif`, `else` and `elsehandle` branch on its own), `($ … $)` comments, runs of `--` comment lines, and `-- #region` … `-- #endregion`. The closing line stays visible when folded.
 - The Outline is now a tree: objects show their members and methods; forms show their frames, gadgets, members and methods, with frames nested. Names no longer include parameter text, which is shown as detail instead, and each entry covers its whole block (#30).
 - A method picked after `!this.` inserts the call, such as `rename()` with the cursor between the brackets, instead of its parameter declarations (#30).

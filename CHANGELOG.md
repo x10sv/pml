@@ -6,6 +6,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 - Variable completions now come from the file being edited and follow your edits. Before, they were read once from whichever file was active at startup, and failed completely when none was (#26).
 - Methods of the current object or form are suggested after `!this.` (any case), and no longer appear everywhere else (#27).
+- Variable completions: typing `!` lists the variables of the file, and only those (no keywords or methods). A picked variable replaces the `!` already typed, so a local `!name` no longer becomes `!!name`. Globals are offered as `!!name`. Names keep the case they are written in (`!newName`, not `!newname`), and a name written in different cases is offered once (#38).
 - Requires VS Code 1.85 or later.
 - The extension is now bundled into a single file, so the installed package is smaller.
 - Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).

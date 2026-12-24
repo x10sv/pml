@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- No keyword, variable or method suggestions inside comments (`--`, `$*`, `($ ... $)`). Inside strings, only `!this.` methods are suggested, for callbacks such as `|!this.apply()|` (#29).
 - Variable completions now come from the file being edited and follow your edits. Before, they were read once from whichever file was active at startup, and failed completely when none was (#26).
 - Methods of the current object or form are suggested after `!this.` (any case), and no longer appear everywhere else (#27).
 - Requires VS Code 1.85 or later.

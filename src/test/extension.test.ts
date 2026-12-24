@@ -94,6 +94,69 @@ suite('Completion', () => {
 		assert.ok(labels.includes('!second'), 'missing variable "!second"');
 	});
 
+	test('offers variables as first written, once per name in any case', async () => {
+		const lines = [
+			'define method .first()',
+			'   !newName = 1',
+			'endmethod',
+			'define method .second()',
+			'   !NEWNAME = 2',
+			'   !THIS.first()',
+			'   ',
+			'endmethod',
+		];
+		const [document, position] = await openText(lines, 6);
+		const labels = await completionLabels(document, position);
+		const variables = labels.filter(label => label.toLowerCase() === '!newname');
+		assert.deepStrictEqual(variables, ['!newName']);
+		assert.ok(!labels.some(label => label.toLowerCase() === '!this'), '"!THIS" is not a variable');
+	});
+
+	const variableLines = [
+		'define function !!caseTest()',
+		'   !newName = 1',
+		'   !n',
+		'endfunction',
+	];
+
+	async function variableItems(lines: string[], line: number, triggerCharacter?: string): Promise<vscode.CompletionItem[]> {
+		const [document, position] = await openText(lines, line);
+		const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+			'vscode.executeCompletionItemProvider', document.uri, position, triggerCharacter);
+		// VS Code adds words from the file and snippets on its own; only the extension's items matter here.
+		return list.items.filter(item => item.kind !== vscode.CompletionItemKind.Text && item.kind !== vscode.CompletionItemKind.Snippet);
+	}
+
+	const labelOf = (item: vscode.CompletionItem) => typeof item.label === 'string' ? item.label : item.label.label;
+
+	test('after "!" offers only variables, not keywords or methods', async () => {
+		const items = await variableItems(variableLines, 2);
+		assert.ok(items.some(item => labelOf(item) === '!newName'), 'missing variable "!newName"');
+		const others = items.filter(item => item.kind !== vscode.CompletionItemKind.Variable).map(labelOf);
+		assert.deepStrictEqual(others, []);
+	});
+
+	test('"!" alone triggers the variables', async () => {
+		const lines = variableLines.map(line => line === '   !n' ? '   !' : line);
+		const items = await variableItems(lines, 2, '!');
+		assert.ok(items.some(item => labelOf(item) === '!newName'), 'missing variable "!newName"');
+	});
+
+	test('a picked variable replaces the "!" already typed', async () => {
+		const items = await variableItems(variableLines, 2);
+		const item = items.find(candidate => labelOf(candidate) === '!newName');
+		assert.ok(item?.range, '"!newName" has no replace range');
+		const range = item.range instanceof vscode.Range ? item.range : item.range.replacing;
+		assert.deepStrictEqual([range.start.character, range.end.character], [3, 5]);
+	});
+
+	test('offers global variables with "!!"', async () => {
+		const lines = variableLines.map(line => line === '   !n' ? '   !!c' : line);
+		const labels = (await variableItems(lines, 2)).map(labelOf);
+		assert.ok(labels.includes('!!caseTest'), 'missing global "!!caseTest"');
+		assert.ok(!labels.includes('!caseTest'), '"!!caseTest" is global, not local');
+	});
+
 	test('offers the methods of the file after "!this."', async () => {
 		const [document, position] = await openText(objectWithMethods, 1);
 		const labels = await completionLabels(document, position, '.');

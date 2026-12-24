@@ -55,11 +55,19 @@ function registerProviders(Context: vscode.ExtensionContext) {
 
     subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralKeyboards()));
     subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralMethods()));
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new VariableMethods()));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", new VariableMethods(), '!'));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
 
     subscriptions.push(langs.registerCompletionItemProvider("pml", new DocumentMethods(), '.'));
 
+}
+
+
+/** The range of a variable being typed (`!name` or `!!name`) that ends at the position, if any. */
+function variableRange(document: vscode.TextDocument, position: vscode.Position): vscode.Range | undefined {
+    const linePrefix = document.lineAt(position).text.substring(0, position.character);
+    const match = /(?<![\w!.])!{1,2}\w*$/.exec(linePrefix);
+    return match ? new vscode.Range(position.line, match.index, position.line, position.character) : undefined;
 }
 
 
@@ -102,6 +110,11 @@ class DocumentMethods {
 class GeneralKeyboards {
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
 
+        // After ! only the variables of the file are offered.
+        if (variableRange(document, position)) {
+            return undefined;
+        }
+
         // const activeEditor = vscode.window.activeTextEditor;
 
         return keywords.map(keyword => {
@@ -125,6 +138,10 @@ class GeneralKeyboards {
 
 class GeneralMethods {
     provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
+
+        if (variableRange(document, position)) {
+            return undefined;
+        }
 
         const filteredGeneralMethods = dictionary.filter(methods => methods.library === "General");
         const Methods = (filteredGeneralMethods[0].methods).map(method => {
@@ -150,9 +167,23 @@ class GeneralMethods {
 class VariableMethods {
 
     // Parse the requested document each time, so the list follows edits and editor switches.
-    provideCompletionItems(document: vscode.TextDocument) {
-        return parseKeys(document).map((variable: { name: string; }) => {
-            return new vscode.CompletionItem("!" + variable.name, vscode.CompletionItemKind.Variable);
+    // PML names are case-insensitive: offer each variable once, spelled as it was first written.
+    // Globals are offered as !!name. An item replaces the ! or !! already typed, so accepting it never doubles them.
+    provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
+        const names = new Map<string, string>();
+        for (const variable of parseKeys(document) as { name: string, key: string, global: boolean }[]) {
+            const key = (variable.global ? '!!' : '!') + variable.key;
+            if (!names.has(key)) {
+                names.set(key, (variable.global ? '!!' : '!') + variable.name);
+            }
+        }
+        const range = variableRange(document, position);
+        return [...names.values()].map(name => {
+            const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable);
+            if (range) {
+                item.range = range;
+            }
+            return item;
         });
     }
 
@@ -209,7 +240,7 @@ class VariableMethods {
 function parseKeys(document: vscode.TextDocument) {
     const lines = document.lineCount;
 
-    let varString: { name: string, type: string, from: number, to: number | null, global: boolean };
+    let varString: { name: string, key: string, type: string, from: number, to: number | null, global: boolean };
     const variables: any[] = [];
 
     for (let l = 0; l < lines; l++) {
@@ -240,13 +271,13 @@ function parseKeys(document: vscode.TextDocument) {
             }
 
             while ((match = regex.exec(lineContent)) !== null) {
-                if (match && match[1] !== "this") {
+                if (match && match[1].toLowerCase() !== "this") {
 
                     let to = null;
                     from = l;
 
                     //set the global variable valid up to the end of the file
-                    if (lineContent.includes('!!' + match[1])) {
+                    if (match[0].includes('!!')) {
                         global = true;
                         to = lines;
                     } else {
@@ -417,14 +448,15 @@ function parseKeys(document: vscode.TextDocument) {
 
 
                     varString = {
-                        name: match[1].toLowerCase(),
+                        name: match[1],
+                        key: match[1].toLowerCase(),
                         type: type,
                         from: from,
                         to: to,
                         global: global
                     };
 
-                    const filterTo = variables.filter(variable => (variable.name === varString.name && variable.to === varString.to));
+                    const filterTo = variables.filter(variable => (variable.key === varString.key && variable.to === varString.to));
 
                     if (filterTo.length === 0) {
                         variables.push(varString);
@@ -434,7 +466,7 @@ function parseKeys(document: vscode.TextDocument) {
                     if (type !== null) {
                         variables.forEach(function (variable) {
 
-                            if (variable.name === varString.name && variable.type === null) {
+                            if (variable.key === varString.key && variable.type === null) {
                                 variable.type = type;
                             }
 

@@ -2,6 +2,10 @@
 
 All notable changes to the "pml" extension will be documented in this file.
 
+## [Unreleased]
+
+- Typing `|` adds the closing `|`, as `'` already did. `"` is no longer auto-closed, because PML strings don't use double quotes. Neither quote is auto-closed inside comments or strings (#40).
+
 ## [0.2.0]
 
 - Bump `eslint-utils` from 1.3.1 to 1.4.2

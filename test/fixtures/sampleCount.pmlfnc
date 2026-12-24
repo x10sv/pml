@@ -1,0 +1,11 @@
+-- Counts the set items in an array
+define function !!sampleCount(!items is ARRAY) is REAL
+   !total = 0
+   do !item values !items
+      if (!item.Unset()) then
+         skip
+      endif
+      !total = !total + 1
+   enddo
+   return !total
+endfunction

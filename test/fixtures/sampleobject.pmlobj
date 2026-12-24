@@ -1,0 +1,12 @@
+-- Simple object with one member and two methods
+define object SAMPLEOBJECT
+   member .name is STRING
+endobject
+
+define method .sampleObject()
+   !this.name = 'unnamed'
+endmethod
+
+define method .rename(!newName is STRING)
+   !this.name = !newName
+endmethod

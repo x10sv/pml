@@ -1,0 +1,13 @@
+-- Small dialog with two buttons
+setup form !!sampleForm dialog
+   title |Sample form|
+   button .apply  |Apply|  callback |!this.apply()|
+   button .cancel |Cancel| callback |!this.hide()|
+exit
+
+define method .sampleForm()
+endmethod
+
+define method .apply()
+   !this.hide()
+endmethod

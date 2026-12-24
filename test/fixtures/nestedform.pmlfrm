@@ -1,0 +1,31 @@
+-- Form with nested frames, a member and control blocks
+setup form !!nestedForm dialog resizable
+   title |Nested form|
+   member .count is REAL
+   frame .inputs |Inputs|
+      text .name |Name| width 20 is STRING
+      toggle .active |Active|
+   exit
+   frame .results |Results|
+      frame .inner
+         list .items |Items| width 30 height 10
+      exit
+   exit
+   button .apply |Apply| callback |!this.apply()|
+exit
+
+define method .nestedForm()
+   !this.count = 0
+endmethod
+
+define method .apply()
+   -- define method .notAMethod() inside a comment
+   !message = 'endmethod inside a string'
+   do !item values !this.items.dtext
+      if (!item.eq('')) then
+         skip
+      endif
+   enddo
+   handle any
+   endhandle
+endmethod

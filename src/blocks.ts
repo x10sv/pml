@@ -37,7 +37,8 @@ const OPENERS: { kind: NodeKind; pattern: RegExp; detail?: (m: RegExpMatchArray)
 	{ kind: 'function', pattern: /^define\s+function\s+(!!\w+)\s*(\([^)]*\))?/i, detail: m => m[2] ?? '' },
 	{ kind: 'method', pattern: /^define\s+method\s+(\.\w+)\s*(\([^)]*\))?/i, detail: m => m[2] ?? '' },
 	{ kind: 'object', pattern: /^define\s+object\s+(\w+)/i },
-	{ kind: 'form', pattern: /^setup\s+form\s+(!!\w+)/i },
+	// layout form is the E3D syntax; setup form comes from PDMS and still works.
+	{ kind: 'form', pattern: /^(?:setup|layout)\s+form\s+(!!\w+)/i },
 	{ kind: 'frame', pattern: /^frame\s+(\.\w+)/i },
 	{ kind: 'gadgetBlock', pattern: /^(?:view|rgroup|toolbar)\s+(\.\w+)/i, detail: m => m[0].split(/\s/)[0].toLowerCase() },
 	{ kind: 'if', pattern: /^if\b/i },

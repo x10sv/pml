@@ -56,6 +56,12 @@ suite('Block parser', () => {
 		]);
 	});
 
+	test('E3D layout form, in any case, is a form closed by exit', () => {
+		for (const opener of ['layout form !!demo dialog dock left', 'LAYOUT FORM !!demo', 'Layout Form !!demo']) {
+			assert.deepStrictEqual(shape(parsePml([opener, '   button .ok |OK|', 'exit'])), ['form !!demo 0-2', '  gadget .ok 1-1'], opener);
+		}
+	});
+
 	test('control blocks inside a method', () => {
 		assert.deepStrictEqual(shape(parsePml([
 			'define method .run()',

@@ -25,6 +25,8 @@ suite('Indentation', () => {
 		'define method .run()',
 		'define object SAMPLE',
 		'setup form !!demo dialog',
+		'layout form !!demo dialog dock left',
+		'LAYOUT FORM !!DEMO',
 		'frame .inputs |Inputs|',
 		'if (!a) then',
 		'elseif (!b) then',

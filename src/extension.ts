@@ -239,7 +239,7 @@ function parseKeys(document: vscode.TextDocument) {
                     }
 
 
-                    if (lineContent.toLowerCase().startsWith('setup form')) {
+                    if (/^(setup|layout) form/i.test(lineContent)) {
                         type = "Form";
                     }
 

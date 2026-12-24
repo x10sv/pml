@@ -14,7 +14,7 @@ export interface FormatOptions {
 /** Keywords whose case the keywordCase setting changes. Built-in types and method names are left alone. */
 const KEYWORDS = [
 	'define', 'function', 'method', 'object', 'endfunction', 'endmethod', 'endobject', 'member', 'is',
-	'setup', 'form', 'frame', 'exit',
+	'setup', 'layout', 'form', 'frame', 'exit',
 	'if', 'then', 'elseif', 'else', 'endif',
 	'do', 'enddo', 'values', 'indices', 'from', 'to', 'by', 'skip', 'break', 'return',
 	'handle', 'elsehandle', 'endhandle', 'any',

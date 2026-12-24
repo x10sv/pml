@@ -53,6 +53,22 @@ suite('Formatter', () => {
 		]);
 	});
 
+	test('indents an E3D layout form like a setup form', () => {
+		assert.deepStrictEqual(format([
+			'layout form !!demo dialog dock left',
+			'frame .inputs |Inputs|',
+			'text .name |Name| width 20 is STRING',
+			'exit',
+			'exit',
+		]), [
+			'layout form !!demo dialog dock left',
+			'   frame .inputs |Inputs|',
+			'      text .name |Name| width 20 is STRING',
+			'   exit',
+			'exit',
+		]);
+	});
+
 	test('indents form contents and nested frames up to their exit', () => {
 		assert.deepStrictEqual(format([
 			'setup form !!demo dialog',

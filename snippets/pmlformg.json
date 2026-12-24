@@ -30,7 +30,7 @@
             "endhandle",
             "",
             "",
-            "setup form !!${1:$TM_FILENAME_BASE} size 100 20 VarChars dialog resizable",
+            "layout form !!${1:$TM_FILENAME_BASE} size 100 20 dialog resizable",
             "",
             "\tusing namespace 'Aveva.Pdms.Presentation'",
             "\t!this.formtitle = '${2:New PML Form Title}'",

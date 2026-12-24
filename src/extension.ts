@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
+import { TextContext, textContextAt } from './textContext';
 
 
 export function activate(Context: vscode.ExtensionContext) {
@@ -53,13 +54,27 @@ function registerProviders(Context: vscode.ExtensionContext) {
     const langs = vscode.languages;
 
 
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralKeyboards()));
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new GeneralMethods()));
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new VariableMethods()));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new GeneralKeyboards())));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new GeneralMethods())));
+    subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code'], new VariableMethods())));
     subscriptions.push(langs.registerDocumentSymbolProvider("pml", new PmlDocumentSymbolProvider()));
 
-    subscriptions.push(langs.registerCompletionItemProvider("pml", new DocumentMethods(), '.'));
+    // Strings too: callback strings such as |!this.apply()| hold PML code.
+    subscriptions.push(langs.registerCompletionItemProvider("pml", onlyIn(['code', 'string'], new DocumentMethods()), '.'));
 
+}
+
+
+/** Runs the provider only when the cursor is in one of the allowed contexts (never in comments, for example). */
+function onlyIn(allowed: TextContext[], provider: vscode.CompletionItemProvider): vscode.CompletionItemProvider {
+    return {
+        provideCompletionItems(document, position, token, context) {
+            if (!allowed.includes(textContextAt(document, position))) {
+                return undefined;
+            }
+            return provider.provideCompletionItems(document, position, token, context);
+        }
+    };
 }
 
 

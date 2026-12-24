@@ -16,10 +16,17 @@ async function open(name: string): Promise<vscode.TextDocument> {
 	return document;
 }
 
+/**
+ * Labels of the completions this extension's code offers. Left out, because VS Code adds them itself:
+ * word suggestions (kind Text, words found in open documents) whenever no extension returns items,
+ * and the snippets from snippets/*.json, which VS Code offers in any context.
+ */
 async function completionLabels(document: vscode.TextDocument, position: vscode.Position, triggerCharacter?: string): Promise<string[]> {
 	const list = await vscode.commands.executeCommand<vscode.CompletionList>(
 		'vscode.executeCompletionItemProvider', document.uri, position, triggerCharacter);
-	return list.items.map(item => typeof item.label === 'string' ? item.label : item.label.label);
+	return list.items
+		.filter(item => item.kind !== vscode.CompletionItemKind.Text && item.kind !== vscode.CompletionItemKind.Snippet)
+		.map(item => typeof item.label === 'string' ? item.label : item.label.label);
 }
 
 /** Opens an unsaved PML document; returns it with the position at the end of the given line. */
@@ -103,6 +110,27 @@ suite('Completion', () => {
 	test('offers the methods after "!THIS." in uppercase', async () => {
 		const lines = objectWithMethods.map(line => line.replace('!this.', '!THIS.'));
 		const [document, position] = await openText(lines, 1);
+		const labels = await completionLabels(document, position, '.');
+		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
+	});
+
+	test('offers nothing inside a comment', async () => {
+		const [document, position] = await openText(['!total = 0', '-- count the ', '$* !this.'], 1);
+		assert.deepStrictEqual(await completionLabels(document, position), []);
+		const [, afterThis] = await openText(['!total = 0', '-- count the ', '$* !this.'], 2);
+		assert.deepStrictEqual(await completionLabels(document, afterThis, '.'), []);
+	});
+
+	test('offers no keywords or variables inside a string', async () => {
+		const [document, position] = await openText(['!total = 0', "!message = 'enddo and !tot"], 1);
+		const labels = await completionLabels(document, position);
+		assert.ok(!labels.includes('enddo'), 'keyword offered inside a string');
+		assert.ok(!labels.includes('!total'), 'variable offered inside a string');
+	});
+
+	test('offers the methods after "!this." inside a callback string', async () => {
+		const lines = [...objectWithMethods, "button .ok |OK| callback |!this."];
+		const [document, position] = await openText(lines, lines.length - 1);
 		const labels = await completionLabels(document, position, '.');
 		assert.ok(labels.some(label => label.startsWith('rename(')), 'missing method "rename"');
 	});

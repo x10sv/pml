@@ -1,0 +1,99 @@
+{
+    "button": {
+        "prefix": "button",
+        "body": [
+            "button .${1:apply} |${2:Apply}| callback |!this.${3:$1}()|"
+        ],
+        "description": "Button with a callback"
+    },
+    "button form control": {
+        "prefix": "buttoncontrol",
+        "body": [
+            "button .${1:ok} |${2:OK}| ${3|OK,APPLY,CANCEL,RESET,HELP|}"
+        ],
+        "description": "Form control button: OK, APPLY, CANCEL, RESET or HELP"
+    },
+    "toggle": {
+        "prefix": "toggle",
+        "body": [
+            "toggle .${1:name} |${2:Label}| callback |!this.${3:$1Changed}()|"
+        ],
+        "description": "Toggle (check box) with a callback"
+    },
+    "text": {
+        "prefix": "text",
+        "body": [
+            "text .${1:name} |${2:Label}| width ${3:20} is ${4|STRING,REAL,BOOLEAN|}"
+        ],
+        "description": "Text field"
+    },
+    "textpane": {
+        "prefix": "textpane",
+        "body": [
+            "textpane .${1:name} |${2:Label}| width ${3:40} height ${4:5}"
+        ],
+        "description": "Multi-line text pane"
+    },
+    "option": {
+        "prefix": "option",
+        "body": [
+            "option .${1:name} |${2:Label}| width ${3:15} callback |!this.${4:$1Changed}()|"
+        ],
+        "description": "Option list (drop-down) with a callback"
+    },
+    "combo": {
+        "prefix": "combo",
+        "body": [
+            "combo .${1:name} |${2:Label}| width ${3:15} callback |!this.${4:$1Changed}()|"
+        ],
+        "description": "Combo box with a callback"
+    },
+    "list": {
+        "prefix": "list",
+        "body": [
+            "list .${1:name} |${2:Label}| width ${3:30} height ${4:10} callback |!this.${5:$1Selected}()|"
+        ],
+        "description": "Single-choice list with a callback"
+    },
+    "list multiple": {
+        "prefix": "listmultiple",
+        "body": [
+            "list .${1:name} |${2:Label}| multiple width ${3:30} height ${4:10} callback |!this.${5:$1Selected}()|"
+        ],
+        "description": "Multiple-choice list with a callback"
+    },
+    "paragraph": {
+        "prefix": "paragraph",
+        "body": [
+            "paragraph .${1:name} text |${2:Text}| width ${3:30} lines ${4:1}"
+        ],
+        "description": "Paragraph (read-only text)"
+    },
+    "frame": {
+        "prefix": "frame",
+        "body": [
+            "frame .${1:name} |${2:Title}|",
+            "\t${TM_SELECTED_TEXT}$0",
+            "exit"
+        ],
+        "description": "Frame … exit"
+    },
+    "frame tabset": {
+        "prefix": "tabset",
+        "body": [
+            "frame .${1:tabs} tabset",
+            "\tframe .${2:page1} |${3:Page 1}|",
+            "\t\t$0",
+            "\texit",
+            "exit"
+        ],
+        "description": "Tabset frame with one page … exit"
+    },
+    "container": {
+        "prefix": "container",
+        "body": [
+            "container .${1:netFrame} nobox PMLNETCONTROL dock fill width ${2:40} height ${3:10}"
+        ],
+        "description": "Container for a .NET control"
+    }
+}

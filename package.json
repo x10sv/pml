@@ -90,11 +90,39 @@
       {
         "command": "extension.pmlUglify",
         "title": "PML Uglify"
+      },
+      {
+        "command": "pml.createDotnetFile",
+        "title": "Create .NET Methods File",
+        "category": "PML"
       }
     ],
     "breakpoints": [
       {
         "language": "pml"
+      }
+    ],
+    "configuration": {
+      "title": "PML",
+      "properties": {
+        "pml.dotnet.files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "More .NET methods files besides `.vscode/pml-dotnet.json`, such as a shared team file. Paths are absolute or relative to the workspace folder. Create one with **PML: Create .NET Methods File**."
+        }
+      }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "pml-dotnet.json",
+          "*.pml-dotnet.json"
+        ],
+        "url": "./schemas/pml-dotnet.schema.json"
       }
     ]
   },

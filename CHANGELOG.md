@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- PML.NET completion from your own list: **PML: Create .NET Methods File** creates `.vscode/pml-dotnet.json` (one made-up example; VS Code checks the entries as you type). List the namespaces, classes, methods and properties your team calls from PML, and the extension suggests namespaces in `using namespace '…'`, classes after `object `, and methods and properties after `!grid.` (for `!grid = object GridHelper()`) or `!this.grid.` (for `member .grid is GridHelper`), with PML-style signatures. Setting `pml.dotnet.files` adds more files, such as a shared team file. No AVEVA catalogue is shipped (#59).
 - Requires VS Code 1.85 or later.
 - The extension is now bundled into a single file, so the installed package is smaller.
 - Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).

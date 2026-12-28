@@ -4,9 +4,12 @@ import * as vscode from 'vscode';
 import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
+import { registerDotnet } from './dotnet';
 
 
 export function activate(Context: vscode.ExtensionContext) {
+
+    registerDotnet(Context);
 
     vscode.workspace.onDidChangeTextDocument(parseKeys);
 

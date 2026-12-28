@@ -2,6 +2,12 @@
 
 All notable changes to the "pml" extension will be documented in this file.
 
+## [Unreleased]
+
+- Requires VS Code 1.85 or later.
+- The extension is now bundled into a single file, so the installed package is smaller.
+- Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).
+
 ## [0.2.0]
 
 - Bump `eslint-utils` from 1.3.1 to 1.4.2

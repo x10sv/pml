@@ -1,12 +1,8 @@
 # PML Extension for `Visual Studio Code`
 
-[<img src="https://vsmarketplacebadge.apphb.com/version/angelincalu.pml.svg?sanitize=true">](https://marketplace.visualstudio.com/items?itemName=angelincalu.pml)
-[<img src="https://vsmarketplacebadge.apphb.com/installs/angelincalu.pml.svg?sanitize=true">](https://marketplace.visualstudio.com/items?itemName=angelincalu.pml)
-[<img src="https://vsmarketplacebadge.apphb.com/downloads/angelincalu.pml.svg?sanitize=true">](https://marketplace.visualstudio.com/items?itemName=angelincalu.pml)
-
 ## Requirements
 
-> Visual studio Code with a version greater than `"^1.29.1"`
+> Visual Studio Code 1.85 or later
 
 ## Features
 

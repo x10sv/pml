@@ -12,7 +12,7 @@
     "url": "https://github.com/x10sv/pml/issues"
   },
   "engines": {
-    "vscode": "^1.21.1"
+    "vscode": "^1.85.0"
   },
   "categories": [
     "Programming Languages",
@@ -24,7 +24,7 @@
     "onLanguage:pml",
     "onCommand:extension.pmlUglify"
   ],
-  "main": "./out/extension",
+  "main": "./dist/extension.js",
   "contributes": {
     "languages": [
       {
@@ -99,17 +99,27 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "lint": "tslint ./src/*.ts",
-    "watch": "tsc -watch -p ./"
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "package": "npm run check-types && node esbuild.mjs --production",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "compile-tests": "tsc -p . --outDir out",
+    "pretest": "npm run compile && npm run compile-tests",
+    "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/mocha": "^2.2.42",
-    "@types/node": "^8.10.60",
-    "@types/vscode": "^1.29.1",
-    "eslint": "^5.16.0",
-    "tslint": "^5.20.1",
-    "typescript": "^3.8.3"
+    "@eslint/js": "^9.39.5",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.85.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "mocha": "^10.8.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

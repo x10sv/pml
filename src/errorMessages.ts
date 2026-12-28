@@ -25,12 +25,14 @@ const key = (module: string | number, number: string | number) => `${Number(modu
 export function parseMessages(text: string): Messages {
 	const messages: Messages = new Map();
 	let last: string | undefined;
-	for (const line of text.split(/\r?\n/)) {
+	// PML writes the file with a UTF-8 byte order mark.
+	for (const line of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
 		const entry = /^@@ (\d+) (\d+) ?(.*)$/.exec(line);
 		if (entry) {
 			last = key(entry[1], entry[2]);
 			messages.set(last, entry[3].trim());
-		} else if (last && line.trim()) {
+		} else if (last && line.trim() && !/^[\s=*-]+$/.test(line)) {
+			// A continued line; underlines such as ===== under a heading are left out.
 			messages.set(last, `${messages.get(last)} ${line.trim()}`.trim());
 		}
 	}
@@ -49,7 +51,8 @@ export function describeLine(line: string, messages: Messages): string | undefin
 	if (!codes) {
 		return undefined;
 	}
-	const known = codes.filter(([module, number]) => messages.has(key(module, number)));
+	// Some messages have no text in AVEVA's list: nothing to write for those.
+	const known = codes.filter(([module, number]) => messages.get(key(module, number)));
 	if (known.length === 0) {
 		return undefined;
 	}
@@ -177,7 +180,7 @@ export function registerErrorMessages(context: vscode.ExtensionContext): void {
 						const markdown = new vscode.MarkdownString();
 						markdown.appendMarkdown(`**Error (${Number(code[1])}, ${Number(code[2])})**\n\n`);
 						// Escaped Markdown rather than appendText, which turns spaces into &nbsp;.
-						markdown.appendMarkdown((message ?? 'Not in the exported message list. Run "PML: Save Error List Export Macro" to create or refresh it.')
+						markdown.appendMarkdown((message === '' ? 'This message has no text in the message list.' : message ?? 'Not in the exported message list. Run "PML: Save Error List Export Macro" to create or refresh it.')
 							.replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, '\\$&'));
 						return new vscode.Hover(markdown, new vscode.Range(position.line, start, position.line, start + code[0].length));
 					}

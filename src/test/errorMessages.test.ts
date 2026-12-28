@@ -7,10 +7,14 @@ import { describeLine, exportMacro, handleCodes, parseMessages } from '../errorM
 
 // Made-up texts: the real ones come from the user's own installation.
 const exported = [
+	'\uFEFF@@ 1 1 First message, after the byte order mark PML writes',
+	'@@ 1 100  List of users for project #N',
+	'===============================',
 	'@@ 54 25 design elements not found',
 	'@@ 2 113 First line of a message',
 	'that continues on the next line',
 	'@@ 41 12 Invalid name',
+	'@@ 1 204',
 	'',
 ].join('\r\n');
 
@@ -20,7 +24,12 @@ suite('Error descriptions', () => {
 	test('reads the exported list, joining continued lines', () => {
 		assert.strictEqual(messages.get('54,25'), 'design elements not found');
 		assert.strictEqual(messages.get('2,113'), 'First line of a message that continues on the next line');
-		assert.strictEqual(messages.size, 3);
+		assert.strictEqual(messages.size, 6);
+	});
+
+	test('reads the first message after the byte order mark, and leaves out underlines', () => {
+		assert.strictEqual(messages.get('1,1'), 'First message, after the byte order mark PML writes');
+		assert.strictEqual(messages.get('1,100'), 'List of users for project #N');
 	});
 
 	test('finds the codes of handle lines without a comment', () => {
@@ -36,6 +45,7 @@ suite('Error descriptions', () => {
 		assert.strictEqual(describeLine('elsehandle (54, 25) (41, 12)  ', messages),
 			'elsehandle (54, 25) (41, 12) $* 54,25: design elements not found; 41,12: Invalid name');
 		assert.strictEqual(describeLine('handle (9, 9)', messages), undefined, 'unknown codes stay as they are');
+		assert.strictEqual(describeLine('handle (1, 204)', messages), undefined, 'a message without text adds no empty comment');
 	});
 
 	test('the export macro writes to the given file and uses only the product\'s own message object', () => {

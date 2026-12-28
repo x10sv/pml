@@ -4,9 +4,12 @@ import * as vscode from 'vscode';
 import Uglifier from './Uglifier';
 import keywords from './keywords.json';
 import dictionary from './dictionary.json';
+import { registerErrorMessages } from './errorMessages';
 
 
 export function activate(Context: vscode.ExtensionContext) {
+
+    registerErrorMessages(Context);
 
     vscode.workspace.onDidChangeTextDocument(parseKeys);
 

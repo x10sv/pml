@@ -4,6 +4,7 @@ All notable changes to the "pml" extension will be documented in this file.
 
 ## [Unreleased]
 
+- Error descriptions on `handle` lines: press Enter after `handle (54, 25)` and the message is added as a comment, `handle (54, 25) $* <message>` (several codes: each one listed). Hover over the codes to read the full message; **PML: Add Error Descriptions** fills in a whole file. Existing `$*` comments are never changed. No AVEVA texts are shipped: **PML: Save Error List Export Macro** saves a small macro that you run once in E3D, UE or Admin; it asks the product's `!!messageFile` for every message and writes them to `%USERPROFILE%\.pml\messages.txt` (setting `pml.errorMessages.path`), which the extension reads. Setting `pml.errorMessages.comment` turns off the comment on Enter.
 - Requires VS Code 1.85 or later.
 - The extension is now bundled into a single file, so the installed package is smaller.
 - Development: TypeScript 5, ESLint instead of tslint, esbuild bundling, extension tests with `@vscode/test-cli`, and GitHub Actions CI (#32).

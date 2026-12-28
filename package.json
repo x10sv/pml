@@ -90,13 +90,48 @@
       {
         "command": "extension.pmlUglify",
         "title": "PML Uglify"
+      },
+      {
+        "command": "pml.addErrorDescriptions",
+        "title": "Add Error Descriptions",
+        "category": "PML"
+      },
+      {
+        "command": "pml.saveErrorExportMacro",
+        "title": "Save Error List Export Macro",
+        "category": "PML"
       }
     ],
     "breakpoints": [
       {
         "language": "pml"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "pml.addErrorDescriptions",
+          "when": "editorLangId == pml"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PML",
+      "properties": {
+        "pml.errorMessages.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The message list exported by **PML: Save Error List Export Macro** (run the macro once in E3D, UE or Admin). Empty: `%USERPROFILE%\\.pml\\messages.txt`. No AVEVA texts are shipped with the extension."
+        },
+        "pml.errorMessages.comment": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Press Enter after `handle (54, 25)` to add the message as a comment: `handle (54, 25) $* design elements not found`. Needs the exported message list."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
